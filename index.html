@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grounding 5-4-3-2-1 - Sei al sicuro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: white; }
+        .container { max-width: 500px; margin: 0 auto; padding: 20px; text-align: center; }
+        
+        /* Header */
+        header { padding: 30px 0; }
+        h1 { font-size: 2rem; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+        .tagline { color: #888; font-size: 0.95rem; }
+        
+        /* Main Button */
+        .panic-btn { width: 180px; height: 180px; border-radius: 50%; background: linear-gradient(145deg, #667eea, #5a67d8); border: none; color: white; font-size: 1.4rem; font-weight: bold; cursor: pointer; box-shadow: 0 0 50px rgba(102, 126, 234, 0.5); animation: pulse 2s infinite; margin: 30px auto; display: block; }
+        .panic-btn:active { transform: scale(0.95); }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 50px rgba(102, 126, 234, 0.5); } 50% { box-shadow: 0 0 80px rgba(102, 126, 234, 0.8); } }
+        
+        /* Grounding Steps */
+        .steps { display: none; flex-direction: column; gap: 15px; margin: 30px 0; }
+        .steps.active { display: flex; }
+        .step { background: rgba(102, 126, 234, 0.2); border-radius: 16px; padding: 25px; border-left: 4px solid #667eea; text-align: left; transition: all 0.3s; }
+        .step.completed { opacity: 0.5; border-left-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+        .step.current { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.15); transform: translateX(5px); }
+        .step h3 { color: #667eea; font-size: 1.3rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .step p { color: #ccc; line-height: 1.6; }
+        .step .counter { background: #667eea; color: white; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 10px; }
+        .step.completed .counter { background: #10b981; }
+        
+        /* Quick Actions */
+        .quick-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .quick-btn { padding: 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 14px; color: white; cursor: pointer; transition: all 0.3s; text-align: center; }
+        .quick-btn:hover { background: rgba(102, 126, 234, 0.3); transform: translateY(-2px); }
+        .quick-btn .icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .quick-btn .label { font-size: 0.85rem; opacity: 0.8; }
+        
+        /* Safe Place Card */
+        .safe-card { background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2)); border-radius: 20px; padding: 30px; margin: 30px 0; border: 1px solid rgba(102, 126, 234, 0.3); }
+        .safe-card h2 { color: #667eea; margin-bottom: 15px; }
+        .safe-card p { color: #aaa; line-height: 1.6; margin-bottom: 20px; }
+        .breathing-hint { font-size: 0.9rem; color: #888; margin-top: 15px; }
+        
+        /* Finish */
+        .finish { display: none; text-align: center; padding: 40px 20px; }
+        .finish.active { display: block; }
+        .finish-icon { font-size: 4rem; margin-bottom: 20px; }
+        .finish h2 { color: #10b981; margin-bottom: 15px; }
+        .finish p { color: #888; margin-bottom: 30px; }
+        
+        /* Navigation */
+        .nav { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+        .nav-btn { padding: 12px 24px; background: rgba(255,255,255,0.1); border: none; border-radius: 25px; color: white; cursor: pointer; transition: all 0.3s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); }
+        .nav-btn.active { background: #667eea; }
+        
+        /* Progress */
+        .progress { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+        .dot.active { background: #667eea; }
+        .dot.completed { background: #10b981; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🫁 Grounding</h1>
+            <p class="tagline">Tecnica 5-4-3-2-1 per tornare al presente</p>
+        </header>
+
+        <!-- Panic Button -->
+        <button class="panic-btn" onclick="startGrounding()">🚀 SONO IN PANICO</button>
+
+        <!-- Progress -->
+        <div class="progress" id="progress">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions" id="quickActions">
+            <button class="quick-btn" onclick="showStep(0)">
+                <div class="icon">👁️</div>
+                <div class="label">5 Cose che vedi</div>
+            </button>
+            <button class="quick-btn" onclick="showStep(1)">
+                <div class="icon">👂</div>
+                <div class="label">4 Cose che senti</div>
+            </button>
+            <button class="quick-btn" onclick="showStep(2)">
+                <div class="icon">✋</div>
+                <div class="label">3 Cose che tocchi</div>
+            </button>
+            <button class="quick-btn" onclick="showStep(3)">
+                <div class="icon">👃</div>
+                <div class="label">2 Cose che annusi</div>
+            </button>
+            <button class="quick-btn" onclick="showStep(4)">
+                <div class="icon">👅</div>
+                <div class="label">1 Cosa che gusti</div>
+            </button>
+            <button class="quick-btn" onclick="startBreathing()">
+                <div class="icon">🌬️</div>
+                <div class="label">Respira 4-7-8</div>
+            </button>
+        </div>
+
+        <!-- Steps -->
+        <div class="steps" id="steps">
+            <!-- Step 1: See -->
+            <div class="step current" id="step0">
+                <h3><span class="counter">1</span>5 Cose che vedi</h3>
+                <p>Guardati intorno. Trova 5 cose che puoi vedere. Possono essere qualsiasi cosa: un libro, una finestra, una pianta...</p>
+                <div class="nav">
+                    <button class="nav-btn active" onclick="markStep(0)">✅ Fatto</button>
+                    <button class="nav-btn" onclick="nextStep()">Prossimo →</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Hear -->
+            <div class="step" id="step1">
+                <h3><span class="counter">2</span>4 Cose che senti</h3>
+                <p>Ascolta attentamente. Trova 4 suoni intorno a te: il traffico, il vento, un uccello, il tuo respiro...</p>
+                <div class="nav">
+                    <button class="nav-btn active" onclick="markStep(1)">✅ Fatto</button>
+                    <button class="nav-btn" onclick="nextStep()">Prossimo →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Touch -->
+            <div class="step" id="step2">
+                <h3><span class="counter">3</span>3 Cose che tocchi</h3>
+                <p>Tocca 3 oggetti intorno a te. Concentrati sulle sensazioni: la texture, la temperatura, il peso...</p>
+                <div class="nav">
+                    <button class="nav-btn active" onclick="markStep(2)">✅ Fatto</button>
+                    <button class="nav-btn" onclick="nextStep()">Prossimo →</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Smell -->
+            <div class="step" id="step3">
+                <h3><span class="counter">4</span>2 Cose che annusi</h3>
+                <p>Ci sono odori nell'aria? Profumo, cibo, detersivo... o anche il tuo stesso profumo.</p>
+                <div class="nav">
+                    <button class="nav-btn active" onclick="markStep(3)">✅ Fatto</button>
+                    <button class="nav-btn" onclick="nextStep()">Prossimo →</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Taste -->
+            <div class="step" id="step4">
+                <h3><span class="counter">5</span>1 Cosa che gusti</h3>
+                <p>Che sapore hai in bocca ora? Anche solo l'acqua o un residuo di cibo.</p>
+                <div class="nav">
+                    <button class="nav-btn active" onclick="markStep(4)">✅ Fatto</button>
+                    <button class="nav-btn" onclick="finish()">🌟 Finito!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Finish -->
+        <div class="finish" id="finish">
+            <div class="finish-icon">🌟</div>
+            <h2>Ce l'hai fatta!</h2>
+            <p>Hai completato la tecnica di grounding. Ti senti un po' più presente ora?</p>
+            <p class="breathing-hint">💡 Prova a fare qualche respiro profondo.</p>
+            <button class="panic-btn" style="margin-top: 20px;" onclick="reset()">Ricomincia</button>
+        </div>
+
+        <!-- Safe Place Card -->
+        <div class="safe-card" id="safeCard">
+            <h2>🏠 Sei al sicuro</h2>
+            <p>Stai leggendo questo sul tuo telefono o computer. Sei in un posto sicuro. Questo momento di panico passerà, come tutti quelli prima.</p>
+            <p class="breathing-hint">Il tuo corpo sta cercando di proteggerti. Questa risposta è normale. Respira.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 5;
+        
+        function startGrounding() {
+            document.getElementById('quickActions').style.display = 'none';
+            document.getElementById('steps').classList.add('active');
+            document.getElementById('safeCard').style.display = 'none';
+            showStep(0);
+        }
+        
+        function showStep(index) {
+            currentStep = index;
+            document.querySelectorAll('.step').forEach((step, i) => {
+                step.classList.remove('current', 'completed');
+                if (i === index) step.classList.add('current');
+                if (i < index) step.classList.add('completed');
+            });
+            
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.classList.remove('active', 'completed');
+                if (i === index) dot.classList.add('active');
+                if (i < index) dot.classList.add('completed');
+            });
+        }
+        
+        function markStep(index) {
+            document.getElementById(`step${index}`).classList.add('completed');
+            document.querySelectorAll('.dot')[index].classList.add('completed');
+            
+            setTimeout(() => {
+                nextStep();
+            }, 500);
+        }
+        
+        function nextStep() {
+            if (currentStep < totalSteps - 1) {
+                showStep(currentStep + 1);
+            }
+        }
+        
+        function finish() {
+            document.getElementById('steps').classList.remove('active');
+            document.getElementById('finish').classList.add('active');
+        }
+        
+        function reset() {
+            currentStep = 0;
+            showStep(0);
+            document.getElementById('finish').classList.remove('active');
+            document.getElementById('steps').classList.remove('active');
+            document.getElementById('quickActions').style.display = 'grid';
+            document.getElementById('safeCard').style.display = 'block';
+        }
+        
+        function startBreathing() {
+            alert('🌬️ Tecnica 4-7-8:\n\n1. Inspira per 4 secondi\n2. Trattieni per 7 secondi\n3. Espira per 8 secondi\n\nRipeti 4 volte!');
+        }
+    </script>
+</body>
+</html>
